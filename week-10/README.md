@@ -1,6 +1,6 @@
-# W10｜月度 Toy 与透明回测器
+# W10｜策略、测试与透明回测
 
-本周按“月度 Toy → 均线交叉 → 测试 → 可视化与交易追溯”推进。先单独核验成交与账本，再接入月度选日：**日期先选对，信号再交给同一回测器。** SMA 与交互图随后开发；下方保留 W9 复习入口与明确区分的旧均价探索。
+本周按“月度 Toy → 均线交叉 → 测试 → 可视化与交易追溯”推进。先单独核验成交与账本，再接月度选日与 **5／20 SMA 交叉**，共同复用同一回测器。交互图随后开发；下方保留 W9 复习入口与明确区分的旧均价探索。
 
 ## 共同固定输入：AAPL 半年日 K
 
@@ -105,6 +105,89 @@ uv run --project week-10 --locked python week-10/demo_monthly_toy.py --batch ~/c
 再试一份缺买入日或卖出日的输入，确认整月跳过而非挪动日期。
 沿用公共回测器，不修改预期或删除断言来迎合结果。
 ```
+
+## SMA 交叉：5／20 展示，2／3 手算测试
+
+### 规则与文件
+
+- `sma_config.json`：短窗 `5`、长窗 `20`；窗口按收盘价记录条数计算，作为课堂共同基线。
+- `sma_strategy.py`：计算均线、交叉和信号；账户更新仍调用 `project/backtest.py`，沿用 `config.json` 的初始资金、股数与估值口径。
+- `check_sma.py`：用小窗口与独立预期检查规则及账本接续。
+- `demo_sma.py`：默认读取共同固定的 AAPL 批次，运行完整回测。
+
+每条均线需要完整窗口；不足时为 `None`，导出留空，不补零。当前与前一日的两条均线都有效，才比较交叉，因此 5／20 最早从第 **21 条**记录判断。
+
+- 金叉：前一日 `short <= long`，当日 `short > long`；空仓时买入。
+- 死叉：前一日 `short >= long`，当日 `short < long`；卖出实际持仓。
+- 其余保持，不重复加仓、不做空；当前刚好相等不触发买卖。
+
+小样例用 **2／3** 窗口：收盘价 `[3, 2, 1, 4, 5, 2, 1]`，第 4 条上穿、第 6 条下穿；第 5 条虽仍高于长均线，不能当作再次上穿。均值与预期由手算确定，追加未来数据也不能改写过去的判断。
+
+样例已在 `fixtures/sma-crossover.json`，日期 `2025-01-01` 至 `01-07` 只作合成步骤编号，不是真实交易日历：
+
+```bash
+uv run --project week-10 --locked python week-10/demo_sma.py --fixture week-10/fixtures/sma-crossover.json --short-window 2 --long-window 3 --out week-10/outputs/sma-hand-example
+```
+
+沿用本周账户配置，1 月 4 日按 4 买入 10 股，1 月 6 日按 2 卖出，最终应为 `49980`、盈亏 `-20`。单元测试可以另设较小初始资金，展示时以 `config.json` 为准。已有输出时追加 `--overwrite`，或改用新目录。
+
+### 检查与完整演示
+
+在课程仓库根目录执行：
+
+```bash
+uv run --project week-10 --locked python week-10/check_sma.py
+uv run --project week-10 --locked python week-10/demo_sma.py
+```
+
+检查完整通过应为 `SMA_CHECK=PASS`、退出码 `0`。默认演示输出到 `week-10/outputs/sma-aapl-20261129/`：
+
+- `decisions.csv`：每个交易日实际计算的前后均线、交叉、信号及实际成交／账户前后状态，供代码导读和后续图形追溯。
+- `trades.csv`：实际成交；技术信号与实际成交分别查看。
+- `daily.csv`：每日现金、持仓、市值、总资产与盈亏。
+- `summary.json`：批次来源、策略参数、账户配置与最终结果。
+
+**已实测：** 14 项 SMA 检查通过。固定 AAPL 批次从 `2026-06-29` 起可比较前后两日均线，产生 4 次金叉、3 次死叉和 7 笔实际成交；期末持有 10 股。现金 `46593.1450` 加按末日收盘价 `358.54` 计算的市值 `3585.40`，总资产 `50178.5450`、盈亏 `178.5450`，与独立手算一致。
+
+故意把持续高于／低于当作每天新交叉的版本，应被拒绝：
+
+```bash
+uv run --project week-10 --locked python week-10/check_sma.py --candidate week-10/faults/only_above.py
+```
+
+已实测为 `SMA_CHECK=FAIL`、退出码 `1`。小样例第 5 条本应保持，错误版再次发出买入信号；公共回测器忽略了重复请求，账户手算检查仍能通过。故障说明不能只用最终资产判断策略是否正确，还要核对交叉与信号。
+
+沿用既定同日 `(high + low) / 2` 模拟成交、每日收盘价估值和期末不强制卖出。需要保留旧输出时用 `--out` 指定新目录；确认重跑原目录时：
+
+```bash
+uv run --project week-10 --locked python week-10/demo_sma.py --overwrite
+```
+
+### 与 Agent 合作
+
+```text
+读取 week-10/sma_config.json、sma_strategy.py 和公开测试。
+先用2/3窗口手算[3,2,1,4,5,2,1]的均值与信号，
+解释第4条上穿、第6条下穿，以及第5条为何不能重复产生上穿。
+在W10的uv环境运行check_sma.py，再对固定AAPL批次运行demo_sma.py。
+选择decisions.csv的一次交叉，沿前后均线、信号、实际成交与账户记录读代码。
+保留固定输入与旧输出，不修改预期或删除断言来迎合结果。
+```
+
+## 第四段练习：自己写一条能拒绝错误的测试
+
+打开 `exercises/test_monthly_intent.py`：初始普通月的合成日历含 15 日，正确选日与“只向前找”的错误版都会通过。修改这**一条测试**，自定合成日历并硬编码买卖日预期，使正确版通过、错误版失败：
+
+```bash
+uv run --project week-10 --locked python week-10/check_monthly_toy.py --test-file week-10/exercises/test_monthly_intent.py
+uv run --project week-10 --locked python week-10/check_monthly_toy.py --test-file week-10/exercises/test_monthly_intent.py --candidate week-10/faults/only_previous_day.py
+```
+
+`--test-file` 只运行指定文件里的 `StudentDateChecks`，不混入教师完整测试。运行器将候选实现注入 `self.select_dates(sessions, available)`；只改输入、固定预期与一句理由，不改算法。留下测试和两次实际结果即可。
+
+做完可用 `reference/test_monthly_intent.py` 对照：把上述两条命令的 `--test-file` 路径换成该文件，正确版应通过、错误版应失败。完整操作见课程网站 Guide 的“自己写一个能拒绝错误的测试”。
+
+已实测：起始弱例对两个版本均通过；参考例对正确版通过，对错误版因 `2025-05-13 != 2025-05-16` 的日期断言失败。每次只运行所选文件的一条测试。
 
 ## 账本单独核验：共同需求、样例与演示效果
 
