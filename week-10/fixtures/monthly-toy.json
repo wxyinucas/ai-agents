@@ -1,0 +1,372 @@
+{
+  "source": "fixture",
+  "scope": "monthly-toy",
+  "calendar": "NYSE",
+  "description": "Synthetic prices on the frozen NYSE trading dates of 2025 Q1. Not actual stock prices; monthly buy/sell signals must be calculated.",
+  "calendar_sources": [
+    "https://www.nyse.com/publicdocs/ICE_NYSE_2025_Yearly_Trading_Calendar.pdf",
+    "https://ir.theice.com/press/news-details/2024/The-New-York-Stock-Exchange-Will-Close-Markets-on-January-9-to-Honor-the-Passing-of-Former-President-Jimmy-Carter-on-National-Day-of-Mourning/default.aspx"
+  ],
+  "bars": [
+    {
+      "date": "2025-01-02",
+      "high": 102,
+      "low": 98,
+      "close": 100
+    },
+    {
+      "date": "2025-01-03",
+      "high": 105,
+      "low": 101,
+      "close": 103
+    },
+    {
+      "date": "2025-01-06",
+      "high": 108,
+      "low": 104,
+      "close": 106
+    },
+    {
+      "date": "2025-01-07",
+      "high": 109,
+      "low": 105,
+      "close": 107
+    },
+    {
+      "date": "2025-01-08",
+      "high": 110,
+      "low": 106,
+      "close": 108
+    },
+    {
+      "date": "2025-01-10",
+      "high": 112,
+      "low": 108,
+      "close": 110
+    },
+    {
+      "date": "2025-01-13",
+      "high": 104,
+      "low": 100,
+      "close": 102
+    },
+    {
+      "date": "2025-01-14",
+      "high": 105,
+      "low": 101,
+      "close": 103
+    },
+    {
+      "date": "2025-01-15",
+      "high": 112,
+      "low": 108,
+      "close": 110
+    },
+    {
+      "date": "2025-01-16",
+      "high": 107,
+      "low": 103,
+      "close": 105
+    },
+    {
+      "date": "2025-01-17",
+      "high": 108,
+      "low": 104,
+      "close": 106
+    },
+    {
+      "date": "2025-01-21",
+      "high": 112,
+      "low": 108,
+      "close": 110
+    },
+    {
+      "date": "2025-01-22",
+      "high": 102,
+      "low": 98,
+      "close": 100
+    },
+    {
+      "date": "2025-01-23",
+      "high": 103,
+      "low": 99,
+      "close": 101
+    },
+    {
+      "date": "2025-01-24",
+      "high": 104,
+      "low": 100,
+      "close": 102
+    },
+    {
+      "date": "2025-01-27",
+      "high": 107,
+      "low": 103,
+      "close": 105
+    },
+    {
+      "date": "2025-01-28",
+      "high": 108,
+      "low": 104,
+      "close": 106
+    },
+    {
+      "date": "2025-01-29",
+      "high": 109,
+      "low": 105,
+      "close": 107
+    },
+    {
+      "date": "2025-01-30",
+      "high": 110,
+      "low": 106,
+      "close": 108
+    },
+    {
+      "date": "2025-01-31",
+      "high": 111,
+      "low": 107,
+      "close": 109
+    },
+    {
+      "date": "2025-02-03",
+      "high": 122,
+      "low": 118,
+      "close": 120
+    },
+    {
+      "date": "2025-02-04",
+      "high": 106,
+      "low": 102,
+      "close": 104
+    },
+    {
+      "date": "2025-02-05",
+      "high": 107,
+      "low": 103,
+      "close": 105
+    },
+    {
+      "date": "2025-02-06",
+      "high": 108,
+      "low": 104,
+      "close": 106
+    },
+    {
+      "date": "2025-02-07",
+      "high": 109,
+      "low": 105,
+      "close": 107
+    },
+    {
+      "date": "2025-02-10",
+      "high": 112,
+      "low": 108,
+      "close": 110
+    },
+    {
+      "date": "2025-02-11",
+      "high": 102,
+      "low": 98,
+      "close": 100
+    },
+    {
+      "date": "2025-02-12",
+      "high": 103,
+      "low": 99,
+      "close": 101
+    },
+    {
+      "date": "2025-02-13",
+      "high": 104,
+      "low": 100,
+      "close": 102
+    },
+    {
+      "date": "2025-02-14",
+      "high": 117,
+      "low": 113,
+      "close": 115
+    },
+    {
+      "date": "2025-02-18",
+      "high": 109,
+      "low": 105,
+      "close": 107
+    },
+    {
+      "date": "2025-02-19",
+      "high": 110,
+      "low": 106,
+      "close": 108
+    },
+    {
+      "date": "2025-02-20",
+      "high": 111,
+      "low": 107,
+      "close": 109
+    },
+    {
+      "date": "2025-02-21",
+      "high": 112,
+      "low": 108,
+      "close": 110
+    },
+    {
+      "date": "2025-02-24",
+      "high": 104,
+      "low": 100,
+      "close": 102
+    },
+    {
+      "date": "2025-02-25",
+      "high": 105,
+      "low": 101,
+      "close": 103
+    },
+    {
+      "date": "2025-02-26",
+      "high": 106,
+      "low": 102,
+      "close": 104
+    },
+    {
+      "date": "2025-02-27",
+      "high": 107,
+      "low": 103,
+      "close": 105
+    },
+    {
+      "date": "2025-02-28",
+      "high": 108,
+      "low": 104,
+      "close": 106
+    },
+    {
+      "date": "2025-03-03",
+      "high": 82,
+      "low": 78,
+      "close": 80
+    },
+    {
+      "date": "2025-03-04",
+      "high": 106,
+      "low": 102,
+      "close": 104
+    },
+    {
+      "date": "2025-03-05",
+      "high": 107,
+      "low": 103,
+      "close": 105
+    },
+    {
+      "date": "2025-03-06",
+      "high": 108,
+      "low": 104,
+      "close": 106
+    },
+    {
+      "date": "2025-03-07",
+      "high": 109,
+      "low": 105,
+      "close": 107
+    },
+    {
+      "date": "2025-03-10",
+      "high": 112,
+      "low": 108,
+      "close": 110
+    },
+    {
+      "date": "2025-03-11",
+      "high": 102,
+      "low": 98,
+      "close": 100
+    },
+    {
+      "date": "2025-03-12",
+      "high": 103,
+      "low": 99,
+      "close": 101
+    },
+    {
+      "date": "2025-03-13",
+      "high": 104,
+      "low": 100,
+      "close": 102
+    },
+    {
+      "date": "2025-03-14",
+      "high": 97,
+      "low": 93,
+      "close": 95
+    },
+    {
+      "date": "2025-03-17",
+      "high": 108,
+      "low": 104,
+      "close": 106
+    },
+    {
+      "date": "2025-03-18",
+      "high": 109,
+      "low": 105,
+      "close": 107
+    },
+    {
+      "date": "2025-03-19",
+      "high": 110,
+      "low": 106,
+      "close": 108
+    },
+    {
+      "date": "2025-03-20",
+      "high": 111,
+      "low": 107,
+      "close": 109
+    },
+    {
+      "date": "2025-03-21",
+      "high": 112,
+      "low": 108,
+      "close": 110
+    },
+    {
+      "date": "2025-03-24",
+      "high": 104,
+      "low": 100,
+      "close": 102
+    },
+    {
+      "date": "2025-03-25",
+      "high": 105,
+      "low": 101,
+      "close": 103
+    },
+    {
+      "date": "2025-03-26",
+      "high": 106,
+      "low": 102,
+      "close": 104
+    },
+    {
+      "date": "2025-03-27",
+      "high": 107,
+      "low": 103,
+      "close": 105
+    },
+    {
+      "date": "2025-03-28",
+      "high": 108,
+      "low": 104,
+      "close": 106
+    },
+    {
+      "date": "2025-03-31",
+      "high": 111,
+      "low": 107,
+      "close": 109
+    }
+  ]
+}

@@ -25,14 +25,17 @@ cd ~/course/ai-agents
 | [week-07/](week-07/) | NumPy 数值计算调试、教师演示与练习；[使用说明](week-07/README.md) |
 | [week-08/](week-08/) | 项目维护、R／MATLAB 工作台与 PostgreSQL 演示；[使用说明](week-08/README.md) |
 | [week-09/](week-09/) | Longbridge 数据批次、校验、离线分析与教师成品；[使用说明](week-09/README.md) |
+| [week-10/](week-10/) | 复习 W9 数据处理，核验月度 Toy 选日并运行透明回测；[需求、Prompt 与测试入口](week-10/README.md)；均线与可视化继续开发 |
 | [demos/](demos/) | 可独立运行的教师展示，例如 [W3 动态投针演示](demos/week-03-buffon/README.md) |
-| [project/](project/) | 后续持续演化的项目；启用方式随相应周次明确 |
+| [project/](project/) | 跨周复用的回测器等公共代码；具体实验配置放在对应周目录 |
+| [data/](data/README.md) | 跨周共用的固定行情批次；AAPL 半年日 K、来源记录与离线核验方法 |
 | [legacy/market-lab/](legacy/market-lab/) | 从旧项目仓库整理的历史行情实验与参考素材，供按需选用 |
 
 ## 周材料与持续项目
 
 - `week-XX/` 保存当周任务、练习、样例、测试与参考；需要 Python 环境的周次使用各自的 `pyproject.toml`、`uv.lock` 和 `.venv/`。
-- `project/` 承载后续持续维护的一份项目代码；具体开始时间与结构由当周任务确定。
+- `project/` 保存持续维护的可复用代码；具体实验的需求、配置与样例放在对应的 `week-XX/`，由公共代码通过参数读取。
+- `data/` 保存后续共同使用的固定输入；开发与测试读取已有批次，更新行情时另建批次，不覆盖原有数据。
 - `legacy/` 的旧周号不等于当前课程周号。历史材料不构成补做要求，也不自动成为持续项目的基线。
 
 学生继续保留当前仓库与个人提交。教师材料的 remote 可能叫 `origin` 或 `upstream`，更新前用 `git remote -v` 确认；不按周重复 clone，也不在周目录中另行 `git init`。

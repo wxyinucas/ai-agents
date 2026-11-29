@@ -1,0 +1,7 @@
+{
+  "initial_cash": 50000,
+  "planned_shares": 10,
+  "fee_rate": 0,
+  "valuation_price": "close",
+  "liquidate_at_end": false
+}

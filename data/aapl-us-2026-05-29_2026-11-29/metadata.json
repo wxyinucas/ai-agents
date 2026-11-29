@@ -1,0 +1,48 @@
+{
+  "batch_id": "aapl-us-2026-05-29_2026-11-29",
+  "source": "longbridge",
+  "role": "common-offline-test-input",
+  "fetched_at_utc": "2026-11-29T11:33:03.150572Z",
+  "frozen_at_utc": "2026-11-29T11:34:29.214574Z",
+  "cli_version": "0.32.0",
+  "request": {
+    "symbol": "AAPL.US",
+    "period": "day",
+    "count": 200,
+    "adjust": "none",
+    "session": "intraday",
+    "format": "json",
+    "region": "global",
+    "endpoint": "recent-kline"
+  },
+  "window": {
+    "start_date": "2026-05-29",
+    "end_date": "2026-11-29",
+    "inclusive": true,
+    "timezone": "America/New_York"
+  },
+  "raw_rows": 200,
+  "raw_first_time": "2026-02-12T05:00:00Z",
+  "raw_last_time": "2026-11-27T05:00:00Z",
+  "actual_rows": 127,
+  "first_time": "2026-05-29T04:00:00Z",
+  "last_time": "2026-11-27T05:00:00Z",
+  "first_trading_date": "2026-05-29",
+  "last_trading_date": "2026-11-27",
+  "sorted_by_time": true,
+  "validation": {
+    "status": "PASS",
+    "calendar": "NASDAQ",
+    "expected_rows": 127,
+    "missing_dates": [],
+    "unexpected_dates": [],
+    "duplicate_trading_dates": [],
+    "ohlc_and_numeric_fields": "PASS",
+    "csv_matches_filtered_raw": true
+  },
+  "sha256": {
+    "raw.json": "1924b3de5e0ff2ce63429213faa8f8dbb2a4e7b7060027d74ad1888cff983f7c",
+    "bars.csv": "0f75fe267e4a507a435489a4d55995aa2550778d8adeb649e0480cabd34ef1c6",
+    "calendar.json": "e3aa1fba7c1f36a4578252d7a509e76466d55d9465f355e0a11a0fae9ec8bbd9"
+  }
+}

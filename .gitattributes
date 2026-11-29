@@ -1,0 +1,3 @@
+# Keep frozen batch bytes and their SHA-256 values identical across platforms.
+data/**/*.json -text
+data/**/*.csv -text whitespace=cr-at-eol
