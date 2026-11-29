@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>历史回测 · W10</title>
+  <style>
+    :root { --accent:#5e33bf; --ink:#191919; --muted:#626066; --purple-dark:#291344; --soft:#f1ecfa; --border:#dddce1; --paper:#f7f7f8; --buy:#13795b; --sell:#b46b12; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--paper); font-size:16px; }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    main { max-width:1560px; padding:28px 32px 36px; margin:auto; }
+    h1,h2,h3,p { margin:0; }
+    .eyebrow { color:var(--accent); font-size:13px; font-weight:750; letter-spacing:.1em; margin-bottom:8px; }
+    h1 { font-size:30px; font-weight:750; color:var(--purple-dark); line-height:1.3; }
+    .subtitle { color:var(--muted); margin-top:8px; line-height:1.6; font-size:14px; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin:24px 0; }
+    .stat { border-left:3px solid #d9cbed; padding-left:16px; }
+    .stat span { display:block; color:var(--muted); font-size:13px; margin-bottom:7px; }
+    .stat strong { font-size:24px; font-variant-numeric:tabular-nums; color:var(--purple-dark); }
+    .workspace { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:18px; align-items:start; }
+    .panel { background:white; border:1px solid var(--border); border-radius:14px; overflow:hidden; min-width:0; }
+    .controls { padding:16px 18px; border-bottom:1px solid var(--border); display:flex; gap:12px 18px; align-items:center; flex-wrap:wrap; }
+    .control-group { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
+    .control-group label,.control-group>span { font-size:13px; color:var(--muted); }
+    button,select,input { font:inherit; color:var(--ink); }
+    button,select,input[type=date] { border:1px solid var(--border); border-radius:7px; padding:7px 10px; background:white; font-size:14px; min-height:35px; }
+    button { cursor:pointer; }
+    button:hover { background:var(--soft); }
+    button.active { color:var(--accent); border-color:#b69edb; background:var(--soft); font-weight:650; }
+    button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    button:disabled { opacity:.4; cursor:default; }
+    input[type=date] { width:142px; }
+    #plot { width:100%; height:680px; }
+    .plot-caption { padding:0 20px 15px; color:var(--muted); font-size:13px; line-height:1.6; }
+    #resolution { color:var(--accent); font-weight:650; }
+    .inspector { position:sticky; top:18px; }
+    .inspector-head { background:var(--purple-dark); color:white; padding:18px 20px; }
+    .inspector-head h2 { font-size:19px; margin-bottom:7px; }
+    .inspector-head p { color:#e2d7f4; font-size:13px; line-height:1.5; }
+    .inspect-content { padding:18px; }
+    .day-picker { display:flex; gap:6px; align-items:center; margin-bottom:12px; }
+    .day-picker select { min-width:0; flex:1; font-variant-numeric:tabular-nums; }
+    .day-picker button { padding:7px 11px; font-size:16px; }
+    .trade-picker { width:100%; margin-bottom:16px; }
+    .event { border:1px solid #d9cbed; border-radius:9px; background:var(--soft); padding:12px; margin-bottom:18px; }
+    .event strong { display:block; font-size:17px; color:var(--purple-dark); margin-bottom:6px; }
+    .event p { line-height:1.7; font-size:14px; }
+    .data-table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; margin:8px 0 18px; }
+    .data-table th,.data-table td { text-align:right; padding:9px 4px; border-bottom:1px solid #eeeaf3; vertical-align:top; overflow-wrap:anywhere; }
+    .data-table th:first-child,.data-table td:first-child { text-align:left; color:var(--muted); width:29%; }
+    .data-table th { font-weight:550; color:var(--muted); font-size:12px; }
+    .inspect-content h3 { font-size:14px; font-weight:700; color:var(--purple-dark); }
+    .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:10px 0 16px; }
+    .detail-grid span { font-size:12px; color:var(--muted); display:block; margin-bottom:5px; }
+    .detail-grid strong { font-weight:650; font-size:15px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .raw-record { margin-top:16px; border-top:1px solid var(--border); padding-top:12px; }
+    summary { cursor:pointer; font-size:13px; color:var(--accent); }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:11px; line-height:1.6; max-height:300px; overflow:auto; }
+    .footnote { color:var(--muted); font-size:12px; line-height:1.7; margin-top:12px; }
+    #range-message { color:var(--sell); font-size:13px; min-height:1em; padding:0 18px; }
+    .trade-list { max-height:245px; overflow:auto; border-top:1px solid var(--border); margin-top:16px; padding-top:12px; }
+    .trade-list button { width:100%; text-align:left; display:flex; justify-content:space-between; margin-top:7px; font-size:13px; }
+    .trade-list .buy-label { color:var(--buy); }
+    .trade-list .sell-label { color:var(--sell); }
+    @media (max-width:1100px) { main { padding:22px 18px; } .workspace { grid-template-columns:1fr; } .inspector { position:static; } .inspect-content { display:grid; grid-template-columns:1fr 1fr; gap:0 28px; } .day-picker,.trade-picker,.event,.raw-record,.trade-list { grid-column:1/-1; } .detail-grid { align-content:start; } #plot { height:730px; } }
+    @media (max-width:700px) { .stats { gap:16px 10px; grid-template-columns:1fr 1fr; } h1 { font-size:24px; } .stat strong { font-size:21px; } .inspect-content { display:block; } main { padding:18px 10px; } #plot { height:690px; } }
+  </style>
+  <script>__PLOTLY_JS__</script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">W10 · 历史回测</p>
+    <h1 id="report-title"></h1>
+    <p class="subtitle" id="report-subtitle"></p>
+  </header>
+  <section class="stats" aria-label="整批回测结果">
+    <div class="stat"><span>初始资金</span><strong id="stat-initial"></strong></div>
+    <div class="stat"><span>期末总资产</span><strong id="stat-equity"></strong></div>
+    <div class="stat"><span>累计盈亏</span><strong id="stat-pnl"></strong></div>
+    <div class="stat"><span>实际成交 / 期末持仓</span><strong id="stat-position"></strong></div>
+  </section>
+  <div class="workspace">
+    <section class="panel" aria-label="行情与账户图">
+      <div class="controls">
+        <div class="control-group">
+          <label for="granularity">K 线</label>
+          <select id="granularity"><option value="auto">自动：周 → 日</option><option value="day">日 K</option><option value="week">周 K</option></select>
+        </div>
+        <div class="control-group" aria-label="查看范围">
+          <button data-range="all" class="active">全部</button><button data-range="90">近 3 月</button><button data-range="30">近 1 月</button>
+        </div>
+        <div class="control-group" aria-label="账户曲线">
+          <button data-metric="equity" class="active">总资产</button><button data-metric="pnl">累计盈亏</button>
+        </div>
+        <div class="control-group">
+          <label for="range-start">窗口</label><input id="range-start" type="date" aria-label="窗口开始日期"><span>至</span><input id="range-end" type="date" aria-label="窗口结束日期"><button id="apply-range">查看</button>
+        </div>
+      </div>
+      <p id="range-message" role="status"></p>
+      <div id="plot" role="img" aria-label="联动的行情、账户与持仓图"></div>
+      <p class="plot-caption"><span id="resolution"></span> · 均线保持日频。拖动框选可放大，双击还原；点周 K 进入该周日 K，点交易或日期查看原始决策。</p>
+    </section>
+    <aside class="panel inspector" aria-label="所选日期的决策记录">
+      <div class="inspector-head"><h2>从一天读懂一次行动</h2><p>这里显示回测时保存的计算与实际结果。</p></div>
+      <div class="inspect-content">
+        <div class="day-picker"><button id="prev-day" aria-label="前一交易日">←</button><select id="selected-day" aria-label="所选交易日"></select><button id="next-day" aria-label="后一交易日">→</button></div>
+        <select id="selected-trade" class="trade-picker" aria-label="定位一笔成交"></select>
+        <div class="event"><strong id="event-title"></strong><p id="event-request"></p><p id="event-result"></p></div>
+        <div>
+          <h3>前后两日的均线</h3>
+          <table class="data-table"><thead><tr><th></th><th id="prev-date-label"></th><th id="today-label"></th></tr></thead>
+          <tbody><tr><td id="short-label">短均线</td><td id="prev-short"></td><td id="today-short"></td></tr><tr><td id="long-label">长均线</td><td id="prev-long"></td><td id="today-long"></td></tr></tbody></table>
+          <h3>交易前 → 交易后</h3>
+          <table class="data-table"><thead><tr><th></th><th>之前</th><th>之后</th></tr></thead><tbody><tr><td>现金</td><td id="cash-before"></td><td id="cash-after"></td></tr><tr><td>持仓 / 股</td><td id="position-before"></td><td id="position-after"></td></tr></tbody></table>
+        </div>
+        <div class="detail-grid">
+          <div><span>当日收盘价</span><strong id="day-close"></strong></div><div><span>模拟成交价</span><strong id="day-fill"></strong></div>
+          <div><span>持仓市值</span><strong id="day-market-value"></strong></div><div><span>当日总资产</span><strong id="day-equity"></strong></div>
+          <div><span>累计盈亏</span><strong id="day-pnl"></strong></div><div><span>请求 / 实际股数</span><strong id="day-shares"></strong></div>
+        </div>
+        <div class="raw-record"><details><summary>查看本日完整记录</summary><pre id="raw-record"></pre></details></div>
+        <div class="trade-list"><h3>本批次实际成交</h3><div id="trade-list"></div></div>
+        <p class="footnote" id="source-note"></p>
+      </div>
+    </aside>
+  </div>
+</main>
+<script id="plot-data" type="application/json">__PLOT_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var payload = JSON.parse(document.getElementById("plot-data").textContent);
+  var meta = payload.meta, bars = payload.bars, weekly = payload.weekly_bars, daily = payload.daily;
+  var trades = payload.trades, decisions = payload.decisions, dates = bars.map(function(r) {return r.date;});
+  var byDate = new Map(decisions.map(function(r,index) {return [r.date,Object.assign({},daily[index],r)];}));
+  var barByDate = new Map(bars.map(function(r) {return [r.date,r];}));
+  var graph = document.getElementById("plot");
+  var selectedDate = trades.length ? trades[0].date : dates[0];
+  var mode = "auto", resolution = "week", metric = "equity";
+  var start = dates[0], end = dates[dates.length-1], busy = false;
+  var shortWindow = meta.parameters && meta.parameters.short_window;
+  var longWindow = meta.parameters && meta.parameters.long_window;
+  var initialCash = meta.initial_cash !== undefined ? meta.initial_cash : meta.config.initial_cash;
+  var accent = "#5e33bf", buyColor = "#13795b", sellColor = "#b46b12";
+  var reasonNames = {warmup:"均线预热",cross_up:"金叉：向上穿过",cross_down:"死叉：向下穿过",no_cross:"没有新的交叉"};
+  var actionNames = {buy:"买入",sell:"卖出",hold:"保持"};
+  var statusNames = {filled:"已成交",hold:"保持",reduced_for_cash:"资金不足，已缩量",insufficient_cash:"不足一股，未买入",already_holding:"已有持仓，未加仓",no_position:"空仓，未卖出"};
+  function text(id,value) {document.getElementById(id).textContent = value;}
+  function number(value) {return value === null || value === undefined || value === "" ? null : Number(value);}
+  function exact(value) {return value === null || value === undefined || value === "" ? "—" : String(value);}
+  function fmt(value) {var v=number(value);return v===null?"—":v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4});}
+  function ms(value) {return Date.parse(String(value).slice(0,10)+"T00:00:00Z");}
+  function shift(value,days) {return new Date(ms(value)+days*86400000).toISOString().slice(0,10);}
+  function inRange(day) {return day>=start && day<=end;}
+  function escapeHTML(value) {return String(value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function pointDay(point) {
+    if(typeof point.customdata === "string")return point.customdata.slice(0,10);
+    if(point.curveNumber===0) {
+      var index=Number.isInteger(point.pointNumber)?point.pointNumber:point.pointIndex;
+      if(candleRows()[index])return candleRows()[index].date;
+    }
+    return typeof point.x === "number"?new Date(point.x).toISOString().slice(0,10):String(point.x).slice(0,10);
+  }
+  function candleRows() {return resolution==="day"?bars:weekly;}
+  function candleTrace() {
+    var rows=candleRows();
+    return {type:"candlestick",name:resolution==="day"?"日 K":"周 K",x:rows.map(function(r){return r.date;}),open:rows.map(function(r){return number(r.open);}),high:rows.map(function(r){return number(r.high);}),low:rows.map(function(r){return number(r.low);}),close:rows.map(function(r){return number(r.close);}),
+      customdata:rows.map(function(r){return r.date;}),text:rows.map(function(r){return escapeHTML((r.start_date&&r.start_date!==r.end_date)?r.start_date+" → "+r.end_date:r.date)+"<br>开 "+exact(r.open)+" · 高 "+exact(r.high)+"<br>低 "+exact(r.low)+" · 收 "+exact(r.close);}),hoverinfo:"text",
+      increasing:{line:{color:accent,width:1.4},fillcolor:"#c7b4ec"},decreasing:{line:{color:"#626066",width:1.4},fillcolor:"#d7d5dc"},showlegend:false,xaxis:"x",yaxis:"y"};
+  }
+  function lineTrace(field,name,color) {
+    var values=decisions.map(function(r){return number(r[field]);});
+    return {type:"scatter",mode:"lines",name:name,x:dates,y:values,customdata:dates,line:{color:color,width:2},connectgaps:false,
+      visible:values.some(function(v){return v!==null;})?true:false,hovertemplate:"%{x|%Y-%m-%d}<br>"+name+" %{y:.4f}<extra></extra>",xaxis:"x",yaxis:"y"};
+  }
+  function tradeTrace(side,color,symbol) {
+    var rows=trades.filter(function(r){return r.side===side;});
+    return {type:"scatter",mode:"markers",name:side==="buy"?"买入":"卖出",x:rows.map(function(r){return r.date;}),y:rows.map(function(r){return number(r.price);}),customdata:rows.map(function(r){return r.date;}),
+      text:rows.map(function(r){return (side==="buy"?"买入 ":"卖出 ")+r.shares+" 股 @ "+r.price;}),marker:{symbol:symbol,size:12,color:color,line:{color:"white",width:1.3}},
+      hovertemplate:"%{x|%Y-%m-%d}<br>%{text}<extra></extra>",xaxis:"x",yaxis:"y"};
+  }
+  function yBounds(values,padFloor) {
+    values=values.filter(function(v){return v!==null && Number.isFinite(v);});
+    if(!values.length)return [0,1];
+    var lo=Math.min.apply(null,values), hi=Math.max.apply(null,values);
+    var pad=Math.max((hi-lo)*0.12,padFloor);
+    return [lo-pad,hi+pad];
+  }
+  function displayRanges() {
+    var visibleBars=candleRows().filter(function(r){return (r.end_date||r.date)>=start && (r.start_date||r.date)<=end;});
+    var prices=[];
+    visibleBars.forEach(function(r){prices.push(number(r.low),number(r.high));});
+    decisions.filter(function(r){return inRange(r.date);}).forEach(function(r){prices.push(number(r.short_ma),number(r.long_ma));});
+    var accounts=daily.filter(function(r){return inRange(r.date);});
+    return {"yaxis.range":yBounds(prices,1),"yaxis2.range":yBounds(accounts.map(function(r){return number(r[metric]);}),10),
+      "yaxis3.range":[0,Math.max.apply(null,[1].concat(accounts.map(function(r){return Number(r.position);}))) * 1.2]};
+  }
+  function rangeLabel() {
+    text("resolution",resolution==="day"?"当前：日 K":"当前：周 K");
+    document.getElementById("range-start").value=start;
+    document.getElementById("range-end").value=end;
+  }
+  function selectionShapes() {
+    return [{type:"line",xref:"x",yref:"paper",x0:selectedDate,x1:selectedDate,y0:0,y1:1,line:{color:"#aa92ce",width:1,dash:"dot"}},
+      {type:"line",xref:"paper",yref:"y2",x0:0,x1:1,y0:metric==="equity"?number(initialCash):0,y1:metric==="equity"?number(initialCash):0,line:{color:"#aaa3b3",width:1,dash:"dot"}}];
+  }
+  function renderInspection() {
+    var row=byDate.get(selectedDate), bar=barByDate.get(selectedDate), index=dates.indexOf(selectedDate);
+    document.getElementById("selected-day").value=selectedDate;
+    document.getElementById("selected-trade").value=trades.some(function(r){return r.date===selectedDate;})?selectedDate:"";
+    document.getElementById("prev-day").disabled=index===0;
+    document.getElementById("next-day").disabled=index===dates.length-1;
+    text("event-title",reasonNames[row.reason] || (row.reason || "当日决策记录"));
+    text("event-request","请求："+(actionNames[row.signal]||exact(row.signal)));
+    text("event-result","执行："+(statusNames[row.status]||exact(row.status))+(Number(row.executed_shares)>0?" · "+row.executed_shares+" 股 @ "+exact(row.sim_price):""));
+    text("prev-date-label",row.prev_date || (index?dates[index-1]:"前一交易日"));
+    text("today-label",selectedDate);
+    text("short-label",shortWindow?"SMA "+shortWindow:"短均线");text("long-label",longWindow?"SMA "+longWindow:"长均线");
+    [["prev-short","prev_short_ma"],["today-short","short_ma"],["prev-long","prev_long_ma"],["today-long","long_ma"],
+      ["cash-before","cash_before"],["cash-after","cash"],["position-before","position_before"],["position-after","position"],
+      ["day-fill","sim_price"],["day-market-value","market_value"],["day-equity","equity"],["day-pnl","pnl"]].forEach(function(pair){text(pair[0],exact(row[pair[1]]));});
+    text("day-close",exact(bar.close));text("day-shares",exact(row.requested_shares)+" / "+exact(row.executed_shares));
+    text("raw-record",JSON.stringify({bar:bar,decision:row},null,2));
+    document.querySelectorAll("#trade-list button").forEach(function(button){button.classList.toggle("active",button.dataset.day===selectedDate);});
+  }
+  async function setWindow(newStart,newEnd,forceDay) {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(newStart) || !/^\d{4}-\d{2}-\d{2}$/.test(newEnd) || !Number.isFinite(ms(newStart)) || !Number.isFinite(ms(newEnd)) || newStart>newEnd || !dates.some(function(d){return d>=newStart && d<=newEnd;})) {
+      text("range-message","这个窗口内没有交易日，请换一个范围。");return;
+    }
+    text("range-message","");
+    start=newStart<dates[0]?dates[0]:newStart;end=newEnd>dates[dates.length-1]?dates[dates.length-1]:newEnd;
+    if(!inRange(selectedDate)) {
+      selectedDate=(trades.find(function(r){return inRange(r.date);}) || bars.find(function(r){return inRange(r.date);})).date;
+      renderInspection();
+    }
+    if(forceDay){mode="day";document.getElementById("granularity").value="day";}
+    resolution=mode==="auto"?(ms(end)-ms(start)<=45*86400000?"day":"week"):mode;
+    busy=true;
+    try {
+      var c=candleTrace();
+      await Plotly.restyle(graph,{x:[c.x],open:[c.open],high:[c.high],low:[c.low],close:[c.close],customdata:[c.customdata],text:[c.text]},[0]);
+      var breaks=resolution==="day"?[{bounds:["sat","mon"]}]:[];
+      // Daily margins fit the candle body without showing adjacent dates whose
+      // prices are outside this window's y-axis bounds.
+      var xRange=resolution==="day"?[new Date(ms(start)-0.6*86400000).toISOString(),new Date(ms(end)+0.6*86400000).toISOString()]:[shift(start,-2),shift(end,2)];
+      var updates=Object.assign({"xaxis.range":xRange,"xaxis2.range":xRange,"xaxis3.range":xRange,"xaxis.rangebreaks":breaks,"xaxis2.rangebreaks":breaks,"xaxis3.rangebreaks":breaks,shapes:selectionShapes()},displayRanges());
+      await Plotly.relayout(graph,updates);
+      rangeLabel();
+    } finally {busy=false;}
+  }
+  async function selectDay(day,reveal) {
+    if(!byDate.has(day))return;
+    selectedDate=day;renderInspection();
+    if(reveal && !inRange(day)) {await setWindow(shift(day,-14),shift(day,14),false);}
+    else {busy=true;try {await Plotly.relayout(graph,{shapes:selectionShapes()});}finally{busy=false;}}
+  }
+  text("report-title",(meta.symbol||"本地行情")+" · "+(shortWindow&&longWindow?"SMA "+shortWindow+" / "+longWindow:(meta.strategy||"历史回测")));
+  document.title=document.getElementById("report-title").textContent+" · W10";
+  text("report-subtitle",dates[0]+" → "+dates[dates.length-1]+" · "+bars.length+" 个交易日 · "+(meta.source==="fixture"?"合成样例":"固定历史批次")+" · "+(meta.batch_id||""));
+  text("stat-initial",fmt(initialCash));text("stat-equity",fmt(daily[daily.length-1].equity));text("stat-pnl",fmt(daily[daily.length-1].pnl));text("stat-position",trades.length+" 笔 / "+daily[daily.length-1].position+" 股");
+  text("source-note","显示来自已完成的回测记录。窗口和 K 线粒度只改变展示；均线与账户不在这里重算。");
+  var daySelect=document.getElementById("selected-day");
+  dates.forEach(function(day){var option=document.createElement("option");option.value=day;option.textContent=day;daySelect.appendChild(option);});
+  var tradeSelect=document.getElementById("selected-trade");
+  var empty=document.createElement("option");empty.value="";empty.textContent="定位一笔实际成交…";tradeSelect.appendChild(empty);
+  trades.forEach(function(row){
+    var option=document.createElement("option");option.value=row.date;option.textContent=row.date+" · "+actionNames[row.side]+" "+row.shares+" 股";tradeSelect.appendChild(option);
+    var button=document.createElement("button");button.dataset.day=row.date;
+    button.innerHTML="<span>"+escapeHTML(row.date)+"</span><span class='"+(row.side==="buy"?"buy-label":"sell-label")+"'>"+escapeHTML(actionNames[row.side]+" "+row.shares+" 股")+"</span>";
+    button.addEventListener("click",function(){selectDay(row.date,true);});document.getElementById("trade-list").appendChild(button);
+  });
+  document.getElementById("range-start").min=dates[0];document.getElementById("range-start").max=end;
+  document.getElementById("range-end").min=dates[0];document.getElementById("range-end").max=end;
+  var traces=[candleTrace(),lineTrace("short_ma","日频 SMA "+(shortWindow||"短"),accent),lineTrace("long_ma","日频 SMA "+(longWindow||"长"),"#b46b12"),tradeTrace("buy",buyColor,"triangle-up"),tradeTrace("sell",sellColor,"triangle-down"),
+    {type:"scatter",mode:"lines",name:"总资产",x:dates,y:daily.map(function(r){return number(r.equity);}),customdata:dates,showlegend:false,line:{color:accent,width:2.4},hovertemplate:"%{x|%Y-%m-%d}<br>总资产 %{y:.4f}<extra></extra>",xaxis:"x2",yaxis:"y2"},
+    {type:"scatter",mode:"lines",name:"持仓",x:dates,y:daily.map(function(r){return Number(r.position);}),customdata:dates,showlegend:false,line:{color:"#76638e",width:1.5,shape:"hv"},fill:"tozeroy",fillcolor:"#eee8f7",hovertemplate:"%{x|%Y-%m-%d}<br>持仓 %{y} 股<extra></extra>",xaxis:"x3",yaxis:"y3"}];
+  var axis={type:"date",showgrid:false,zeroline:false,tickfont:{size:12},rangeslider:{visible:false},rangebreaks:[{bounds:["sat","mon"]}]};
+  var layout={font:{family:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',size:14,color:"#191919"},paper_bgcolor:"#fff",plot_bgcolor:"#fff",
+    margin:{l:76,r:26,t:48,b:42},dragmode:"zoom",hovermode:"closest",showlegend:true,legend:{orientation:"h",x:0,y:1.07,xanchor:"left",font:{size:12}},
+    xaxis:Object.assign({},axis,{domain:[0,1],anchor:"y",showticklabels:false,matches:"x3"}),
+    xaxis2:Object.assign({},axis,{domain:[0,1],anchor:"y2",showticklabels:false,matches:"x3"}),
+    xaxis3:Object.assign({},axis,{domain:[0,1],anchor:"y3",showticklabels:true}),
+    yaxis:{domain:[.50,1],title:{text:"价格",font:{size:13}},gridcolor:"#f0edf4",zeroline:false,fixedrange:true},
+    yaxis2:{domain:[.20,.42],title:{text:"总资产",font:{size:13}},gridcolor:"#f0edf4",zeroline:false,fixedrange:true,tickformat:",.0f"},
+    yaxis3:{domain:[0,.12],title:{text:"持仓",font:{size:13}},gridcolor:"#f0edf4",zeroline:false,fixedrange:true,dtick:5},
+    shapes:selectionShapes()};
+  document.querySelectorAll("[data-range]").forEach(function(button){button.addEventListener("click",function(){
+    document.querySelectorAll("[data-range]").forEach(function(b){b.classList.toggle("active",b===button);});
+    mode="auto";document.getElementById("granularity").value="auto";
+    setWindow(button.dataset.range==="all"?dates[0]:shift(dates[dates.length-1],-Number(button.dataset.range)),dates[dates.length-1],false);
+  });});
+  document.querySelectorAll("[data-metric]").forEach(function(button){button.addEventListener("click",async function(){
+    metric=button.dataset.metric;document.querySelectorAll("[data-metric]").forEach(function(b){b.classList.toggle("active",b===button);});
+    busy=true;try {
+      await Plotly.restyle(graph,{y:[daily.map(function(r){return number(r[metric]);})],hovertemplate:metric==="equity"?"%{x|%Y-%m-%d}<br>总资产 %{y:.4f}<extra></extra>":"%{x|%Y-%m-%d}<br>累计盈亏 %{y:.4f}<extra></extra>"},[5]);
+      await Plotly.relayout(graph,Object.assign({"yaxis2.title.text":metric==="equity"?"总资产":"累计盈亏",shapes:selectionShapes()},displayRanges()));
+    } finally {busy=false;}
+  });});
+  document.getElementById("granularity").addEventListener("change",function(event){mode=event.target.value;setWindow(start,end,false);});
+  document.getElementById("apply-range").addEventListener("click",function(){setWindow(document.getElementById("range-start").value,document.getElementById("range-end").value,false);});
+  daySelect.addEventListener("change",function(){selectDay(daySelect.value,true);});
+  tradeSelect.addEventListener("change",function(){if(tradeSelect.value)selectDay(tradeSelect.value,true);});
+  document.getElementById("prev-day").addEventListener("click",function(){selectDay(dates[dates.indexOf(selectedDate)-1],true);});
+  document.getElementById("next-day").addEventListener("click",function(){selectDay(dates[dates.indexOf(selectedDate)+1],true);});
+  Plotly.newPlot(graph,traces,layout,{responsive:true,displaylogo:false,scrollZoom:false,modeBarButtonsToRemove:["lasso2d","select2d"]}).then(async function(){
+    renderInspection();await setWindow(start,end,false);
+    graph.on("plotly_click",async function(event){
+      if(!event.points || !event.points.length)return;
+      var point=event.points[0], day=pointDay(point);
+      if(point.curveNumber<=4 && resolution==="week") {
+        var week=weekly.find(function(r){return r.dates.includes(day);});
+        if(week){await setWindow(week.start_date,week.end_date,true);await selectDay(day,false);}
+      } else {await selectDay(day,false);}
+    });
+    graph.on("plotly_relayout",function(event){
+      if(busy)return;
+      if(event["xaxis.autorange"] || event["xaxis3.autorange"]){setWindow(dates[0],dates[dates.length-1],false);return;}
+      var a=event["xaxis.range[0]"]||event["xaxis2.range[0]"]||event["xaxis3.range[0]"];
+      var b=event["xaxis.range[1]"]||event["xaxis2.range[1]"]||event["xaxis3.range[1]"];
+      var pair=event["xaxis.range"]||event["xaxis2.range"]||event["xaxis3.range"];
+      if(pair){a=pair[0];b=pair[1];}
+      if(a&&b){setWindow(String(a).slice(0,10),String(b).slice(0,10),false);}
+    });
+  }).catch(function(error){text("range-message","图形未能完成显示："+error.message);});
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # W10｜策略、测试与透明回测
 
-本周按“月度 Toy → 均线交叉 → 测试 → 可视化与交易追溯”推进。先单独核验成交与账本，再接月度选日与 **5／20 SMA 交叉**，共同复用同一回测器。交互图随后开发；下方保留 W9 复习入口与明确区分的旧均价探索。
+本周按“月度 Toy → 均线交叉 → 测试 → 可视化与交易追溯”推进。先单独核验成交与账本，再接月度选日与 **5／20 SMA 交叉**，共同复用同一回测器；离线交互图读取同一次运行的记录。下方保留 W9 复习入口与明确区分的旧均价探索。
 
 ## 共同固定输入：AAPL 半年日 K
 
@@ -188,6 +188,41 @@ uv run --project week-10 --locked python week-10/check_monthly_toy.py --test-fil
 做完可用 `reference/test_monthly_intent.py` 对照：把上述两条命令的 `--test-file` 路径换成该文件，正确版应通过、错误版应失败。完整操作见课程网站 Guide 的“自己写一个能拒绝错误的测试”。
 
 已实测：起始弱例对两个版本均通过；参考例对正确版通过，对错误版因 `2025-05-13 != 2025-05-16` 的日期断言失败。每次只运行所选文件的一条测试。
+
+## 第五段：从整体表现进入具体记录
+
+先运行 SMA 演示，保留 `decisions.csv`、`trades.csv`、`daily.csv` 与 `summary.json`。本次新增了锁定的 Plotly 绘图依赖，更新材料后先同步环境，再生成本地交互图：
+
+```bash
+uv sync --project week-10 --locked
+uv run --project week-10 --locked python week-10/plot_backtest.py
+```
+
+完成应看到 `PLOT_REPORT=PASS`、退出码 `0`。默认读取共同 AAPL 批次与 `outputs/sma-aapl-20261129/`，在该运行目录生成 `report.html` 和 `plot-data.json`。报告内嵌 Plotly，完全离线；不重跑策略、不修改行情与账本。已有报告时追加 `--overwrite`，或用 `--out DIR` 保留另一份。
+
+- 共享时间轴分三区：价格 K 线＋日频均线＋实际买卖点、总资产／盈亏切换、持仓。
+- 自动模式在范围超过 45 个自然日时显示周 K，放大到不超过 45 日时显示日 K；也可手动选择。聚合只改变价格显示，日频均线与原有交易、账户值保持。
+- 点周 K 先进入该周，点日 K 或成交点查看实际前后均线、交叉、成交状态与账户前后值；这些值来自本次运行记录，不重新计算理由。
+
+**已实测：** PC 与 834×1112 的 iPad 尺寸下，周 K 点击进入该周日 K、近 1 月自动日 K 和成交点查看均通过，iPad 无横向溢出。`2026-08-25` 的买入点显示实际买入 10 股、价格 `310.90`，现金 `49952.70 → 46843.70`，与保存的记录一致。报告完全离线内嵌 Plotly，生成过程只写 `report.html` 和 `plot-data.json`，保留原输入与账本。
+
+默认 adapter 为 `plot_adapter.py`；不同文件格式可通过 `--adapter PATH` 指定导出 `load_plot_data(batch_dir, run_dir)` 的模块，返回统一 `meta/bars/daily/trades/decisions`。`--batch PATH`、`--run PATH` 指定输入，公共绘图数据与渲染逻辑在 `project/`。学生也可自选呈现方式，保留同等信息与交易追溯能力。
+
+用本机浏览器打开生成的 `report.html`；需要本地 HTTP 时，在仓库根目录执行：
+
+```bash
+uv run --project week-10 --locked python -m http.server 8000 --bind 127.0.0.1 --directory week-10/outputs/sma-aapl-20261129
+```
+
+然后打开 `http://127.0.0.1:8000/report.html`，查看结束后按 `Ctrl+C` 停止服务。该地址由自己的本地文件提供，不新增课程网站路由。
+
+## 第六段：从图追溯一次交易
+
+在 `report.html` 中选日 K，窗口设为 `2026-08-17 → 2026-08-31`，用“定位一笔成交”选 `2026-08-25`：前日均线 `311.57 ≤ 313.01`，当日 `311.544 > 311.501`，实际买入 10 股，价格 `310.90`，现金 `49952.70 → 46843.70`。
+
+沿 `decisions.csv → week-10/sma_strategy.py` 的 `generate_sma_decisions`／`run_sma_backtest → project/backtest.py` 的 `run_backtest`，再核对 `trades.csv` 与 `daily.csv`。随后看 `08-26`：仍高于但没有新上穿，信号保持，资产变化来自收盘估值。
+
+学生另选一笔实际成交，说明原意，指出图点、记录与关键代码，代入一次条件或手算一次现金变化；不另建测试套件。完整操作与短 Prompt 见课程 Guide 的“从图追溯一次交易”。
 
 ## 账本单独核验：共同需求、样例与演示效果
 
