@@ -83,17 +83,11 @@ uv run --project week-10 --locked python week-10/check_monthly_toy.py --candidat
 uv run --project week-10 --locked python week-10/demo_monthly_toy.py --overwrite
 ```
 
-### 读取自己的 W9 批次
+### 课堂统一读取固定批次
 
-把路径替换为已有批次目录，明确选择对应市场的日历。例如 W9 的 AAPL 使用 `NASDAQ`：
+师生继续在已打开的课程仓库根目录运行，统一读取 `data/aapl-us-2026-05-29_2026-11-29/`，使用 `NASDAQ` 日历。无需准备个人 W9 项目或另带数据；沿用上方命令，保留旧结果时仅替换 `--out`。
 
-```bash
-uv run --project week-10 --locked python week-10/demo_monthly_toy.py --batch ~/course/w09-market-data/data/自己的批次名 --calendar NASDAQ --out week-10/outputs/my-monthly-toy
-```
-
-读取已有 `bars.csv` 与 `metadata.json`，不重新联网取数或授权。输入首尾月份可能被跳过，先看 `plan.csv` 的原因；不要为了产生交易而挪动规则日期。数据来源以批次元数据为准，不能把 W9 的合成批次当真实行情。
-
-已用 W9 的 `fixture-demo` 合成批次验证读取入口：1 月原计划仍是 `02 → 15`，因缺卖出日行情而整月跳过，零交易、资产保持 `50000`。师生共同的真实行情入口改用上方固定的 AAPL 批次；学生仍可另接自己的 W9 批次。
+读取固定的 `bars.csv` 与 `metadata.json`，不重新联网取数或授权。输入首尾月份可能被跳过，先看 `plan.csv` 的原因；不要为了产生交易而挪动规则日期。
 
 ### 与 Agent 合作
 
@@ -339,20 +333,18 @@ uv run --project week-10 --locked python week-10/review_data.py
 
 默认检查教师的 W9 参考，展示实际输入、返回记录和拒绝原因；最后应为 `RESULT: PASS (2/2 cases)`，退出码为 0。脚本只用标准库，直接读取 `week-09/fixtures/`，不另复制样例。
 
-### 学生复用自己的 W9 项目
+### 课堂统一在固定项目中复习
 
-已有的 `checks.py` 才是这次复习的对象。切回自己的 W9 项目，使用原来的 uv 环境：
+教师和学生都保持在已打开的课程仓库根目录，使用同一个 W10 环境运行：
 
 ```bash
-cd ~/course/w09-market-data
-uv run python ~/course/ai-agents/week-10/review_data.py --candidate checks.py
+uv run --project week-10 --locked python week-10/review_data.py
 ```
 
-课程仓库仍叫 `w02-workbench` 或项目另有位置，只替换相应路径；不重新 clone。检查脚本没有新依赖，个人实现在用的第三方库仍由自己的 W9 环境提供。
+这条命令直接检查仓库内固定的 `week-09/reference/checks.py` 和 `week-09/fixtures/`，不切换目录或环境，不需要寻找个人 `checks.py`、复制文件或携带旧项目。成功标志为 `RESULT: PASS (2/2 cases)`、退出码 `0`。
 
-- 开始前说明：稍后请一位学生展示这两项旧功能的实际结果。
-- 固定留约 5 分钟：学生到投影机的 W9 独立副本重跑，指出日期与价格的对应、原输入保持，以及缺字段时的拒绝。失败也展示真实失败，不临时改成检查新策略。
-- 不需要 Live Share 或新平台。这次展示结束后，再介绍策略规则。
+- 固定留约 5 分钟，请一位学生结合屏幕上的实际结果指出日期与价格的对应、原输入保持，以及缺字段时的拒绝。
+- 失败就检查固定项目中的具体输入、预期与错误，不临时切到其他项目。这次复习结束后，再介绍策略规则。
 
 ## 旧探索：过去的决定，会被后来的价格改写吗？
 

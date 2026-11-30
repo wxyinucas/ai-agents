@@ -1,6 +1,6 @@
 """Offline W9 review: keep dates with prices, and reject missing prices.
 
-Use the current W9 Python environment when a student candidate has dependencies.
+Run from the course repository root with the locked week-10 uv environment.
 Only reads the fixtures and candidate; does not fetch data or write project files.
 """
 
