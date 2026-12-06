@@ -26,6 +26,7 @@ cd ~/course/ai-agents
 | [week-08/](week-08/) | 项目维护、R／MATLAB 工作台与 PostgreSQL 演示；[使用说明](week-08/README.md) |
 | [week-09/](week-09/) | Longbridge 数据批次、校验、离线分析与教师成品；[使用说明](week-09/README.md) |
 | [week-10/](week-10/) | 复习 W9 数据处理，核验月度 Toy 与 5／20 均线交叉，复用透明回测器；[需求、Prompt 与测试入口](week-10/README.md)；离线交互图与交易记录追溯 |
+| [week-11/](week-11/) | 长桥港股模拟盘参考代码，[查账户、预览、提交和查单](week-11/README.md) |
 | [demos/](demos/) | 可独立运行的教师展示，例如 [W3 动态投针演示](demos/week-03-buffon/README.md) |
 | [project/](project/) | 跨周复用的回测器等公共代码；具体实验配置放在对应周目录 |
 | [data/](data/README.md) | 跨周共用的固定行情批次；AAPL 半年日 K、来源记录与离线核验方法 |
