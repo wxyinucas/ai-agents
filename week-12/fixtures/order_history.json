@@ -1,0 +1,106 @@
+{
+  "W12-B": {
+    "Q1": {
+      "captured_at": "2026-12-03T13:47:06+08:00",
+      "order": {
+        "order_id": "W12-B",
+        "status": "PendingCancel",
+        "quantity": "10000",
+        "executed_quantity": "5000"
+      },
+      "executions": [
+        {
+          "order_id": "W12-B",
+          "trade_id": "A",
+          "traded_at": "2026-12-03T13:47:01+08:00",
+          "quantity": "3000",
+          "price": "5.830"
+        },
+        {
+          "order_id": "W12-B",
+          "trade_id": "B",
+          "traded_at": "2026-12-03T13:47:04+08:00",
+          "quantity": "2000",
+          "price": "5.835"
+        }
+      ]
+    },
+    "Q2": {
+      "captured_at": "2026-12-03T13:47:12+08:00",
+      "order": {
+        "order_id": "W12-B",
+        "status": "PartialWithdrawal",
+        "quantity": "10000",
+        "executed_quantity": "6000"
+      },
+      "executions": [
+        {
+          "order_id": "W12-B",
+          "trade_id": "C",
+          "traded_at": "2026-12-03T13:47:10+08:00",
+          "quantity": "1000",
+          "price": "5.835"
+        },
+        {
+          "order_id": "W12-B",
+          "trade_id": "B",
+          "traded_at": "2026-12-03T13:47:04+08:00",
+          "quantity": "2000",
+          "price": "5.835"
+        },
+        {
+          "order_id": "W12-B",
+          "trade_id": "A",
+          "traded_at": "2026-12-03T13:47:01+08:00",
+          "quantity": "3000",
+          "price": "5.830"
+        }
+      ]
+    }
+  },
+  "W12-X": {
+    "Q1": {
+      "captured_at": "2026-12-03T13:47:06+08:00",
+      "order": {
+        "order_id": "W12-X",
+        "status": "PartialFilled",
+        "quantity": "2000",
+        "executed_quantity": "1000"
+      },
+      "executions": [
+        {
+          "order_id": "W12-X",
+          "trade_id": "D",
+          "traded_at": "2026-12-03T13:47:02+08:00",
+          "quantity": "1000",
+          "price": "5.830"
+        }
+      ]
+    },
+    "Q2": {
+      "captured_at": "2026-12-03T13:47:12+08:00",
+      "order": {
+        "order_id": "W12-X",
+        "status": "Filled",
+        "quantity": "2000",
+        "executed_quantity": "2000"
+      },
+      "executions": [
+        {
+          "order_id": "W12-X",
+          "trade_id": "E",
+          "traded_at": "2026-12-03T13:47:08+08:00",
+          "quantity": "1000",
+          "price": "5.830"
+        },
+        {
+          "order_id": "W12-X",
+          "trade_id": "D",
+          "traded_at": "2026-12-03T13:47:02+08:00",
+          "quantity": "1000",
+          "price": "5.830"
+        }
+      ]
+    }
+  }
+}

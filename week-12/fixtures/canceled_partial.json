@@ -1,0 +1,20 @@
+{
+  "order": {
+    "order_id": "W12-B",
+    "status": "Canceled",
+    "quantity": "10000",
+    "executed_quantity": "5000"
+  },
+  "executions": [
+    {
+      "order_id": "W12-B",
+      "quantity": "3000",
+      "price": "5.830"
+    },
+    {
+      "order_id": "W12-B",
+      "quantity": "2000",
+      "price": "5.835"
+    }
+  ]
+}
