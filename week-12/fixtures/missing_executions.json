@@ -1,0 +1,9 @@
+{
+  "order": {
+    "order_id": "W12-C",
+    "status": "Canceled",
+    "quantity": "10000",
+    "executed_quantity": "0"
+  },
+  "executions": null
+}
