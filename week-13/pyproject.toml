@@ -1,0 +1,13 @@
+[project]
+name = "ai-agents-week-13"
+version = "0.1.0"
+description = "W13: from a trading idea to testable daily signals"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "ipykernel>=6.29,<8",
+    "matplotlib>=3.10,<4",
+    "pandas>=3,<4",
+]
+
+[tool.uv]
+package = false
