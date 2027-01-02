@@ -29,7 +29,7 @@ cd ~/course/ai-agents
 | [week-11/](week-11/) | 长桥港股模拟盘参考代码，[查账户、预览、提交和查单](week-11/README.md) |
 | [week-13/demo.ipynb](week-13/demo.ipynb) | 经典策略与自主策略开发 · [学生指南](https://wxyinucas.github.io/teaching-hub/#/terms/2026-fall/courses/ai-agents/weeks/week-13/guide) · [行情与策略对照](https://wxyinucas.github.io/teaching-hub/#/terms/2026-fall/courses/ai-agents/weeks/week-13/demos/strategy-lab) · [通道突破参考实现](week-13/breakout.py) |
 | [week-14/demo.ipynb](week-14/demo.ipynb) | 回测、可视化与策略评价 · [学生指南](https://wxyinucas.github.io/teaching-hub/#/terms/2026-fall/courses/ai-agents/weeks/week-14/guide) · [逐日查账](https://wxyinucas.github.io/teaching-hub/#/terms/2026-fall/courses/ai-agents/weeks/week-14/demos/backtest-lab) · [回测与回撤函数](week-14/replay.py) |
-| [week-16/final-report.ipynb](week-16/final-report.ipynb) | 期末大作业 · [正式要求与评分标准](https://wxyinucas.github.io/teaching-hub/#/terms/2026-fall/courses/ai-agents/weeks/week-16/guide)。模板另存为 `report.ipynb`，W16 课后私下提交 `学号_姓名.zip`。请勿将提交包上传到公开仓库。 |
+| [week-16/final-report.ipynb](week-16/final-report.ipynb) | 期末大作业 · [正式要求与评分标准](https://wxyinucas.github.io/teaching-hub/#/terms/2026-fall/courses/ai-agents/weeks/week-16/guide)。模板另存为 `report.ipynb`，W16 课后通过课程微信群发布的收集链接提交 `学号+专业+姓名.zip`。请勿将压缩包直接发到群里或上传到公开仓库。 |
 | [demos/](demos/) | 可独立运行的教师展示，例如 [W3 动态投针演示](demos/week-03-buffon/README.md) |
 | [project/](project/) | 跨周复用的回测器等公共代码；具体实验配置放在对应周目录 |
 | [data/](data/README.md) | 跨周共用的固定行情批次；AAPL 半年日 K、来源记录与离线核验方法 |
